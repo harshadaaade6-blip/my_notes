@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Personal Notes</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: auto;
+            padding: 20px;
+            background: #f4f4f4;
+        }
+        h1, h2 {
+            text-align: center;
+        }
+        nav {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        nav button {
+            padding: 10px 15px;
+            margin: 5px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        textarea {
+            width: 100%;
+            height: 200px;
+            font-size: 16px;
+            margin-bottom: 10px;
+            resize: vertical;
+        }
+        .page {
+            display: none;
+        }
+        .active {
+            display: block;
+        }
+        #savedNotesContent {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            line-height: 1.5;
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📒 My Notes App</h1>
+
+    <nav>
+        <button onclick="showPage('home')">🏠 Home</button>
+        <button onclick="showPage('write')">✏️ Write Notes</button>
+        <button onclick="showPage('saved')">📂 Saved Notes</button>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="home" class="page active">
+        <h2>Welcome!</h2>
+        <p>This is your personal offline notes app. Use the <b>Write Notes</b> section to type and save your thoughts, and view them anytime in <b>Saved Notes</b>.</p>
+    </div>
+
+    <!-- Write Notes Page -->
+    <div id="write" class="page">
+        <h2>Write a Note</h2>
+        <textarea id="note"></textarea><br>
+        <button onclick="saveNote()">💾 Save</button>
+        <button onclick="clearNote()">🗑 Clear</button>
+    </div>
+
+    <!-- Saved Notes Page -->
+    <div id="saved" class="page">
+        <h2>Saved Notes</h2>
+        <div id="savedNotesContent"></div>
+    </div>
+
+    <script>
+        const textarea = document.getElementById('note');
+        const savedNotesContent = document.getElementById('savedNotesContent');
+
+        // Load saved note when the page opens
+        window.onload = function() {
+            const saved = localStorage.getItem('myNote') || '';
+            textarea.value = saved;
+            displaySavedNote(saved);
+        };
+
+        // Save note to localStorage
+        function saveNote() {
+            localStorage.setItem('myNote', textarea.value);
+            displaySavedNote(textarea.value);
+            alert('✅ Note saved!');
+        }
+
+        // Clear note
+        function clearNote() {
+            if (confirm("Clear your note?")) {
+                textarea.value = '';
+                localStorage.removeItem('myNote');
+                savedNotesContent.innerHTML = "<p><i>No notes saved.</i></p>";
+            }
+        }
+
+        // Show saved note as paragraphs
+        function displaySavedNote(text) {
+            if (text.trim() === "") {
+                savedNotesContent.innerHTML = "<p><i>No notes saved.</i></p>";
+                return;
+            }
+            savedNotesContent.innerHTML = text
+                .split("\n")
+                .map(line => line.trim() ? `<p>${line}</p>` : "")
+                .join("");
+        }
+
+        // Navigation
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+    </script>
+
+</body>
+</html>
